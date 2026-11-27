@@ -1,0 +1,17 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Preview Exoplanet Finder",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"http.server",
+				"4173"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

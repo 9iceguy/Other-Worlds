@@ -1,0 +1,14 @@
+{
+  "data": "NASA Kepler DR24 TCE",
+  "split": "grouped by kepid",
+  "auc": 0.9381322141944729,
+  "average_precision": 0.7760707887908607,
+  "brier_score": 0.08209864677401439,
+  "precision": 0.7112676056338029,
+  "recall": 0.8428372739916551,
+  "train_rows": 12615,
+  "test_rows": 3122,
+  "train_stars": 7892,
+  "test_stars": 1973,
+  "threshold": 0.44183076821769696
+}

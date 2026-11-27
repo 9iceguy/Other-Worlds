@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05070a" />
+    <title>Kepler Lab — Exoplanet Finder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Kepler Lab home">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span>
+          </span>
+          <span>KEPLER LAB</span>
+        </a>
+
+        <nav class="nav-list" aria-label="Main navigation">
+          <button class="nav-item active" data-section="finder" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5"/><path d="M15 15l4 4"/></svg>
+            <span>Finder</span>
+          </button>
+          <button class="nav-item" data-section="catalog" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>
+            <span>Catalog</span>
+          </button>
+          <button class="nav-item" data-section="model" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9m5 9V5m6 13v-7m5 7V7"/></svg>
+            <span>Model</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <div>
+            <strong>DATA PIPELINE</strong>
+            <span>NASA archive</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>PROJECTS</span><b>/</b><strong>EXOPLANET FINDER</strong></div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="themeButton" type="button" aria-label="Toggle display mode">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3l1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3l1.42-1.42"/></svg>
+            </button>
+            <button class="info-button" id="methodButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.01"/></svg>
+              Method
+            </button>
+          </div>
+        </header>
+
+        <section id="finderSection" class="page-section active">
+          <div class="hero-row">
+            <div>
+              <p class="eyebrow">KEPLER DR24 / TCE CATALOG</p>
+              <h1>Exoplanet <em>Finder</em></h1>
+              <p class="lede">Identify repeating stellar dips and separate true planetary transits from astrophysical false positives.</p>
+            </div>
+            <div class="hero-stat">
+              <span>MODEL AUC</span>
+              <strong id="heroAuc">0.938</strong>
+              <small><i></i> <span id="heroSplit">3,122 held-out signals</span></small>
+            </div>
+          </div>
+
+          <div class="search-panel">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15 15l5 5"/></svg>
+              <input id="starSearch" type="search" value="KIC 11442793" aria-label="Search a Kepler star" />
+              <kbd>ENTER</kbd>
+            </div>
+            <button id="analyzeButton" class="primary-button" type="button">
+              <span>Analyze candidate</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
+            </button>
+          </div>
+
+          <div class="content-grid">
+            <article class="candidate-card">
+              <div class="card-header">
+                <div>
+                  <p class="card-kicker">CANDIDATE</p>
+                  <h2 id="candidateName">KIC 11442793 <span>•</span></h2>
+                </div>
+                <div class="planet-badge" id="planetBadge">
+                  <span class="badge-dot"></span>
+                  <div><small>CLASSIFICATION</small><strong>PLANET</strong></div>
+                </div>
+              </div>
+
+              <div class="view-tabs" role="tablist" aria-label="Light curve view">
+                <button class="view-tab active" data-view="local" role="tab" type="button">Local view</button>
+                <button class="view-tab" data-view="global" role="tab" type="button">Global view</button>
+              </div>
+
+              <div class="chart-wrap">
+                <div class="chart-y-label" id="chartYLabel">Relative flux</div>
+                <svg id="lightCurve" class="light-chart" viewBox="0 0 760 300" role="img" aria-label="Folded light curve"></svg>
+              </div>
+
+              <div class="chart-meta">
+                <div><span>PHASE</span><strong id="phaseLabel">−4 days → +4 days</strong></div>
+                <div><span>DEPTH</span><strong id="depthLabel">0.081%</strong></div>
+                <div><span>PERIOD</span><strong id="periodLabel">14.449 d</strong></div>
+              </div>
+            </article>
+
+            <aside class="analysis-column">
+              <article class="probability-card">
+                <div class="card-header compact">
+                  <div>
+                    <p class="card-kicker">MODEL CONFIDENCE</p>
+                    <h3>Planet probability</h3>
+                  </div>
+                  <span class="confidence-chip" id="confidenceChip">HIGH</span>
+                </div>
+                <div class="probability-readout">
+                  <strong id="probabilityValue">94.8</strong><span>%</span>
+                </div>
+                <div class="probability-track"><span id="probabilityBar" style="width:94.8%"></span></div>
+                <div class="probability-scale"><span>NOT PLANET</span><span>PLANET</span></div>
+              </article>
+
+              <article class="details-card">
+                <div class="card-header compact">
+                  <div>
+                    <p class="card-kicker">SIGNAL</p>
+                    <h3>Transit parameters</h3>
+                  </div>
+                </div>
+                <dl class="parameter-list">
+                  <div><dt>Orbital period</dt><dd id="detailPeriod">14.449 d</dd></div>
+                  <div><dt>Transit duration</dt><dd id="detailDuration">3.62 hr</dd></div>
+                  <div><dt>Transit depth</dt><dd id="detailDepth">0.081%</dd></div>
+                  <div><dt>Epoch (BJD)</dt><dd id="detailEpoch">2455017.2</dd></div>
+                </dl>
+              </article>
+
+              <button class="catalog-button" id="catalogButton" type="button">
+                <span><small>NEXT</small>Open TCE catalog</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
+              </button>
+            </aside>
+          </div>
+        </section>
+
+        <section id="catalogSection" class="page-section">
+          <div class="section-heading">
+            <div><p class="eyebrow">KEPLER DR24</p><h1>Candidate <em>Catalog</em></h1></div>
+            <span id="catalogCount" class="section-count">6 candidates</span>
+          </div>
+          <div class="table-card">
+            <table>
+              <thead><tr><th>Star</th><th>Period</th><th>Duration</th><th>Depth</th><th>Class</th><th>Confidence</th><th></th></tr></thead>
+              <tbody id="catalogBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="modelSection" class="page-section">
+          <div class="section-heading">
+            <div><p class="eyebrow">VALIDATION</p><h1>Model <em>Performance</em></h1></div>
+            <span class="section-count">STAR-GROUPED SPLIT</span>
+          </div>
+          <div class="model-grid">
+            <article class="metric-card"><span>AREA UNDER CURVE</span><strong id="metricAuc">0.938</strong><small>Test stars never seen in training</small></article>
+            <article class="metric-card"><span>PLANET PRECISION</span><strong id="metricPrecision">71.1%</strong><small>At the selected operating point</small></article>
+            <article class="metric-card"><span>PLANET RECALL</span><strong id="metricRecall">84.3%</strong><small>True planetary signals recovered</small></article>
+            <article class="chart-card">
+              <div class="card-header compact"><div><p class="card-kicker">DATA SPLIT</p><h3>Star-level generalization</h3></div></div>
+              <div class="split-bar"><span class="train" style="width:80%"></span><span class="validation" style="width:10%"></span><span class="test" style="width:10%"></span></div>
+              <div class="split-legend"><span><i class="train-dot"></i>Training 80%</span><span><i class="validation-dot"></i>Validation 10%</span><span><i class="test-dot"></i>Test 10%</span></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="methodDialog" class="method-dialog">
+      <button class="dialog-close" id="dialogClose" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">METHOD</p>
+      <h2>How the model works</h2>
+      <ol>
+        <li><strong>Fold</strong> each NASA Kepler light curve at the candidate period.</li>
+        <li><strong>Flatten</strong> slow stellar variability while masking the transit.</li>
+        <li><strong>Compare</strong> a global transit view with a 201-bin local view.</li>
+        <li><strong>Classify</strong> the two views with a 1D convolutional neural network.</li>
+      </ol>
+      <p class="dialog-note">This interface uses a curated demonstration dataset. It is not a live MAST query or a scientific detection service.</p>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>
