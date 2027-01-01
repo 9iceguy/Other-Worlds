@@ -55,9 +55,3 @@ python -m http.server 4173
 ```
 
 Open `http://localhost:4173`.
-
-## Resume line
-
-> Built a star-grouped Kepler DR24 exoplanet classifier using period, duration, and depth features; achieved 0.939 ROC-AUC, 71.8% precision, and 83.4% recall on 1,973 unseen stars, with threshold selection isolated to validation data.
-
-Do not include the browser demo's hard-coded probabilities in your resume.
