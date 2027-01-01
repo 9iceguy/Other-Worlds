@@ -6,10 +6,25 @@ An exoplanet classification project built from the NASA Kepler DR24 threshold-cr
 
 - Downloads NASA Kepler DR24 TCE records from the Exoplanet Archive.
 - Filters to planet candidates (PC), astrophysical false positives (AFP), and non-transiting phenomena (NTP).
-- Splits by `kepid`, so one star cannot appear in both training and test data.
+- Splits by `kepid` into train, validation, and test sets, so signals from one star cannot leak across sets.
 - Trains a HistGradientBoosting baseline using orbital period, transit duration, and transit depth.
-- Reports ROC-AUC, average precision, Brier score, precision, and recall on unseen stars.
+- Selects the classification threshold on validation stars, then reports ROC-AUC, average precision, Brier score, precision, and recall on untouched test stars.
+- Compares against an all-negative baseline to expose why accuracy alone is misleading.
 - Provides a responsive interface for local/global light-curve examples and model context.
+
+## Latest test-set results
+
+These were produced by `python src/train.py` using seed 42. The threshold was selected on a separate validation-star set; the test set was not used for threshold selection.
+
+| Metric | Model | All-negative baseline |
+|---|---:|---:|
+| ROC-AUC | 0.939 | Not meaningful for a constant prediction |
+| Average precision | 0.789 | Not reported |
+| Precision | 71.8% | 0% |
+| Recall | 83.4% | 0% |
+| Accuracy | Not used as a headline metric | 77.0% |
+
+Split sizes: 5,919 train stars / 1,973 validation stars / 1,973 test stars. The input contains 15,737 labeled TCE signals. Results depend on the split seed and sklearn version; regenerate metrics with the documented command rather than treating these as universal model performance.
 
 ## Honest limitation
 
@@ -43,8 +58,6 @@ Open `http://localhost:4173`.
 
 ## Resume line
 
-After producing a real evaluation, replace the placeholders:
-
-> Built a star-grouped Kepler DR24 exoplanet classifier using period, duration, and depth features, reaching X ROC-AUC and Y precision on stars never seen during training versus a majority/all-negative baseline.
+> Built a star-grouped Kepler DR24 exoplanet classifier using period, duration, and depth features; achieved 0.939 ROC-AUC, 71.8% precision, and 83.4% recall on 1,973 unseen stars, with threshold selection isolated to validation data.
 
 Do not include the browser demo's hard-coded probabilities in your resume.

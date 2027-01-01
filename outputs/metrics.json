@@ -1,14 +1,19 @@
 {
   "data": "NASA Kepler DR24 TCE",
   "split": "grouped by kepid",
-  "auc": 0.9381322141944729,
-  "average_precision": 0.7760707887908607,
-  "brier_score": 0.08209864677401439,
-  "precision": 0.7112676056338029,
-  "recall": 0.8428372739916551,
-  "train_rows": 12615,
+  "auc": 0.9391225154926299,
+  "average_precision": 0.7886618835430357,
+  "brier_score": 0.08178163246765267,
+  "precision": 0.7177033492822966,
+  "recall": 0.8344923504867872,
+  "baseline_all_negative_accuracy": 0.7696989109545164,
+  "baseline_all_negative_precision": 0.0,
+  "baseline_all_negative_recall": 0.0,
+  "train_rows": 9446,
+  "validation_rows": 3169,
   "test_rows": 3122,
-  "train_stars": 7892,
+  "train_stars": 5919,
+  "validation_stars": 1973,
   "test_stars": 1973,
-  "threshold": 0.44183076821769696
+  "threshold": 0.44265576133185836
 }

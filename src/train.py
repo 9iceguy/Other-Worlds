@@ -9,6 +9,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import (
     average_precision_score,
     brier_score_loss,
+    accuracy_score,
     precision_recall_curve,
     roc_auc_score,
 )
@@ -36,13 +37,28 @@ def load_tce(path: Path) -> pd.DataFrame:
     return frame
 
 
-def star_split(frame: pd.DataFrame, seed: int) -> tuple[np.ndarray, np.ndarray]:
+def star_split(
+    frame: pd.DataFrame, seed: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     unique_stars = frame["kepid"].nunique()
     if unique_stars < 20:
         raise ValueError("At least 20 distinct stars are required for a star-level split")
-    splitter = GroupShuffleSplit(n_splits=1, test_size=0.20, random_state=seed)
-    train_idx, test_idx = next(splitter.split(frame, groups=frame["kepid"]))
-    return train_idx, test_idx
+    outer_splitter = GroupShuffleSplit(n_splits=1, test_size=0.20, random_state=seed)
+    train_validation_idx, test_idx = next(
+        outer_splitter.split(frame, groups=frame["kepid"])
+    )
+    train_validation = frame.iloc[train_validation_idx]
+    inner_splitter = GroupShuffleSplit(
+        n_splits=1, test_size=0.25, random_state=seed + 1
+    )
+    train_relative_idx, validation_relative_idx = next(
+        inner_splitter.split(
+            train_validation, groups=train_validation["kepid"]
+        )
+    )
+    train_idx = train_validation_idx[train_relative_idx]
+    validation_idx = train_validation_idx[validation_relative_idx]
+    return train_idx, validation_idx, test_idx
 
 
 def train_model(frame: pd.DataFrame, seed: int = 42) -> dict:
@@ -55,8 +71,9 @@ def train_model(frame: pd.DataFrame, seed: int = 42) -> dict:
     if missing:
         raise ValueError(f"Input is missing feature columns: {sorted(missing)}")
 
-    train_idx, test_idx = star_split(frame, seed)
+    train_idx, validation_idx, test_idx = star_split(frame, seed)
     train = frame.iloc[train_idx]
+    validation = frame.iloc[validation_idx]
     test = frame.iloc[test_idx]
 
     model = HistGradientBoostingClassifier(
@@ -68,15 +85,22 @@ def train_model(frame: pd.DataFrame, seed: int = 42) -> dict:
     )
     model.fit(train[FEATURES], train["planet"])
 
-    scores = model.predict_proba(test[FEATURES])[:, 1]
-    precision, recall, thresholds = precision_recall_curve(test["planet"], scores)
-    operating_index = int(np.argmax((2 * precision * recall) / (precision + recall + 1e-12)))
-    threshold = float(thresholds[min(operating_index, len(thresholds) - 1)])
-    predictions = (scores >= threshold).astype(np.int64)
+    validation_scores = model.predict_proba(validation[FEATURES])[:, 1]
+    precision, recall, thresholds = precision_recall_curve(
+        validation["planet"], validation_scores
+    )
+    f1_scores = (2 * precision * recall) / (precision + recall + 1e-12)
+    operating_index = int(np.argmax(f1_scores[:-1]))
+    threshold = float(thresholds[operating_index])
 
-    tp = int(np.sum((predictions == 1) & (test["planet"].values == 1)))
-    fp = int(np.sum((predictions == 1) & (test["planet"].values == 0)))
-    fn = int(np.sum((predictions == 0) & (test["planet"].values == 1)))
+    scores = model.predict_proba(test[FEATURES])[:, 1]
+    predictions = (scores >= threshold).astype(np.int64)
+    labels = test["planet"].values
+
+    tp = int(np.sum((predictions == 1) & (labels == 1)))
+    fp = int(np.sum((predictions == 1) & (labels == 0)))
+    fn = int(np.sum((predictions == 0) & (labels == 1)))
+    baseline_predictions = np.zeros(len(test), dtype=np.int64)
 
     return {
         "model": model,
@@ -86,9 +110,16 @@ def train_model(frame: pd.DataFrame, seed: int = 42) -> dict:
         "brier_score": float(brier_score_loss(test["planet"], scores)),
         "precision": float(tp / (tp + fp)) if tp + fp else 0.0,
         "recall": float(tp / (tp + fn)) if tp + fn else 0.0,
+        "baseline_all_negative_accuracy": float(
+            accuracy_score(labels, baseline_predictions)
+        ),
+        "baseline_all_negative_precision": 0.0,
+        "baseline_all_negative_recall": 0.0,
         "train_rows": int(len(train)),
+        "validation_rows": int(len(validation)),
         "test_rows": int(len(test)),
         "train_stars": int(train["kepid"].nunique()),
+        "validation_stars": int(validation["kepid"].nunique()),
         "test_stars": int(test["kepid"].nunique()),
     }
 

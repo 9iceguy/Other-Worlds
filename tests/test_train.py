@@ -34,11 +34,14 @@ def test_load_tce_filters_and_labels(tmp_path) -> None:
 
 def test_star_split_keeps_stars_separate() -> None:
     frame = make_tce()
-    train_idx, test_idx = star_split(frame, seed=42)
+    train_idx, validation_idx, test_idx = star_split(frame, seed=42)
 
     train_stars = set(frame.iloc[train_idx]["kepid"])
+    validation_stars = set(frame.iloc[validation_idx]["kepid"])
     test_stars = set(frame.iloc[test_idx]["kepid"])
+    assert train_stars.isdisjoint(validation_stars)
     assert train_stars.isdisjoint(test_stars)
+    assert validation_stars.isdisjoint(test_stars)
 
 
 def test_training_returns_holdout_metrics() -> None:
@@ -50,3 +53,7 @@ def test_training_returns_holdout_metrics() -> None:
     assert 0 <= result["precision"] <= 1
     assert 0 <= result["recall"] <= 1
     assert result["test_stars"] > 0
+    assert result["validation_stars"] > 0
+    assert 0 <= result["baseline_all_negative_accuracy"] <= 1
+    assert result["baseline_all_negative_precision"] == 0
+    assert result["baseline_all_negative_recall"] == 0
